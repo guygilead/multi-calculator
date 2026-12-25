@@ -1034,7 +1034,7 @@ function choices(found) {
   // Tax, payments and discounts count the way that makes the items reach the total
   const fits = list => list.every(x => x.code === total.code) && list.length && near(list.reduce((sum, x) => add(sum, x.q), parse("0")), total.q);
   let match = null;
-  if (totals.length === 1) for (const list of [own, items, start].filter(l => l && l.length)) for (const extra of [[], ...taxes.map(t => [t]), taxes]) for (const kinds of [["less"], ["less", "back"], []]) { const l = minus([...list, ...extra], ...kinds); if (!match && fits(l)) match = l; }
+  if (totals.length === 1) for (const list of [own, items, start].filter(l => l && l.length)) for (const extra of [[], ...(taxes.length < 20 ? taxes.map(t => [t]) : []), taxes]) for (const kinds of [["less"], ["less", "back"], []]) { const l = minus([...list, ...extra], ...kinds); if (!match && fits(l)) match = l; }
   const rest = match || minus(items.filter(x => x.line !== "paid" || !totals.some(t => t.code === x.code && same(t.q, x.q))), "less");
   if (match) found.concat(match).forEach(x => { x.unsure = false; });   // they add up, so they were read correctly
   return { sets: rest.length ? [totals, rest] : [totals], fits: !!match };
@@ -1924,7 +1924,7 @@ function openReview(found) {
       const money = (q, c) => show(q, moneyKind(c), true) + " " + c, sum = c => evaluate(joined(by[c])).q;
       html = Object.keys(by).map(c => money(sum(c), c)).join(" + ");
       // The amounts do not reach the total that stands beside them: something was misread or left out
-      const off = at && list.length ? lists[0].filter(x => !by[x.code] || Math.abs(toNumber(Engine.sub(sum(x.code), x.q))) > 0.006) : [];
+      const off = at && list.length ? sets[0].filter(x => !by[x.code] || Math.abs(toNumber(Engine.sub(sum(x.code), x.q))) > 0.006) : [];
       $("rvTotal").textContent = off.length ? "Stated total: " + off.map(x => money(x.q, x.code)).join(" + ") : "";
     }
     $("rvSum").textContent = html; $("rvSum").classList.toggle("bad", bad || (calc && !ok && !!html)); $("rvGo").disabled = !ok;
